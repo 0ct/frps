@@ -9,7 +9,7 @@
 
 > *docker image support for X86 and ARM*
 
-本仓库通过 GitHub Actions **每日自动检查** [fatedier/frp](https://github.com/fatedier/frp) 上游新版本,发现新版本后自动更新版本号、构建并推送多架构 docker 镜像,无需人工干预.
+本仓库通过 GitHub Actions **每周一自动检查** [fatedier/frp](https://github.com/fatedier/frp) 上游新版本,发现新版本后自动更新版本号、构建并推送多架构 docker 镜像,无需人工干预.
 
 ## 致谢
 
