@@ -26,7 +26,7 @@ rm -rf ${FRP_PATH}
 rm -f /etc/systemd/system/${FRP_NAME}.service
 systemctl daemon-reload
 # 删除本文件
-rm -f $(dirname $(readlink -f $0))/${FRP_NAME}_linux_uninstall.sh
+rm -f "$(cd "$(dirname "$(readlink -f "$0")")" && pwd)/${FRP_NAME}_linux_uninstall.sh"
 
 echo -e "${Green}============================${Font}"
 echo -e "${Green}卸载成功,相关文件已清理完毕!${Font}"

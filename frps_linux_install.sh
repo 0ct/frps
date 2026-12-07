@@ -6,8 +6,6 @@ set -euo pipefail
 # fonts color
 Green="\033[32m"
 Red="\033[31m"
-Yellow="\033[33m"
-GreenBG="\033[42;37m"
 RedBG="\033[41;37m"
 Font="\033[0m"
 # fonts color
@@ -15,7 +13,7 @@ Font="\033[0m"
 # variable
 FRP_VERSION=0.72.0
 REPO=0ct/frps
-WORK_PATH=$(dirname $(readlink -f $0))
+WORK_PATH=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 FRP_NAME=frps
 FRP_PATH=/usr/local/frp
 PROXY_URL="https://ghfast.top/"
@@ -40,10 +38,7 @@ if [ -f "${FRP_PATH}/${FRP_NAME}" ] || [ -f "${FRP_PATH}/${FRP_NAME}.toml" ] || 
     exit 2
 fi
 
-while ! test -z "$(ps -A | grep -w ${FRP_NAME})"; do
-    FRPSPID=$(ps -A | grep -w ${FRP_NAME} | awk 'NR==1 {print $1}')
-    kill -9 $FRPSPID
-done
+pkill -x "${FRP_NAME}" 2>/dev/null || true
 
 # check pkg
 if type apt-get >/dev/null 2>&1 ; then
@@ -146,7 +141,7 @@ systemctl start ${FRP_NAME}
 systemctl enable ${FRP_NAME}
 
 # clean
-rm -rf ${WORK_PATH}/${FILE_NAME}.tar.gz ${WORK_PATH}/${FILE_NAME} ${FRP_NAME}_linux_install.sh
+rm -rf "${WORK_PATH:?}/${FILE_NAME}.tar.gz" "${WORK_PATH:?}/${FILE_NAME}" "${WORK_PATH:?}/${FRP_NAME}_linux_install.sh"
 
 echo -e "${Green}====================================================================${Font}"
 echo -e "${Green}安装成功,请先修改 ${FRP_NAME}.toml 文件,确保格式及配置正确无误!${Font}"
