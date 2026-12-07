@@ -1,32 +1,32 @@
 #!/usr/bin/env bash
 PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin:~/bin
 export PATH
+set -euo pipefail
 
 # fonts color
 Green="\033[32m"
 Red="\033[31m"
-Yellow="\033[33m"
-GreenBG="\033[42;37m"
-RedBG="\033[41;37m"
 Font="\033[0m"
 # fonts color
 
-# variable
-WORK_PATH=$(dirname $(readlink -f $0))
 FRP_NAME=frps
-FRP_VERSION=0.70.0
 FRP_PATH=/usr/local/frp
 
-# 停止frpc
-sudo systemctl stop ${FRP_NAME}
-sudo systemctl disable ${FRP_NAME}
-# 删除frpc
+if [ "$(id -u)" != "0" ]; then
+    echo -e "${Red}请使用 root 用户执行本脚本.${Font}"
+    exit 1
+fi
+
+# 停止 frps
+systemctl stop ${FRP_NAME} 2>/dev/null || true
+systemctl disable ${FRP_NAME} 2>/dev/null || true
+# 删除 frps
 rm -rf ${FRP_PATH}
-# 删除frpc.service
-rm -rf /lib/systemd/system/${FRP_NAME}.service
-sudo systemctl daemon-reload
+# 删除 frps.service
+rm -f /etc/systemd/system/${FRP_NAME}.service
+systemctl daemon-reload
 # 删除本文件
-rm -rf ${FRP_NAME}_linux_uninstall.sh
+rm -f $(dirname $(readlink -f $0))/${FRP_NAME}_linux_uninstall.sh
 
 echo -e "${Green}============================${Font}"
 echo -e "${Green}卸载成功,相关文件已清理完毕!${Font}"
