@@ -5,7 +5,7 @@
 基于 [fatedier/frp](https://github.com/fatedier/frp) 原版 frp 内网穿透服务端 frps 的一键安装卸载脚本和 docker 镜像.支持 Linux 服务器和 docker 等多种环境安装部署.
 
 - GitHub [0ct/frps](https://github.com/0ct/frps)
-- Docker [0ct/frps](https://hub.docker.com/r/0ct/frps)
+- Docker [0ct/frps](https://hub.docker.com/r/jangsure/frps)
 
 > *docker image support for X86 and ARM*
 
@@ -111,6 +111,6 @@ docker restart frps
 
 ## 链接
 - GitHub [0ct/frps](https://github.com/0ct/frps)
-- Docker Hub [0ct/frps](https://hub.docker.com/r/0ct/frps)
+- Docker Hub [0ct/frps](https://hub.docker.com/r/jangsure/frps)
 - 原版frp项目 [fatedier/frp](https://github.com/fatedier/frp)
 - 原作者项目 [stilleshan/frps](https://github.com/stilleshan/frps)
