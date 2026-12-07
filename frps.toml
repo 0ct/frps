@@ -1,35 +1,25 @@
+# frps minimal working configuration.
+# Full reference: https://github.com/fatedier/frp/blob/dev/conf/frps_full_example.toml
+# Edit this file after installation and restart the service to apply changes.
+
+# A literal address or host name for IPv6 must be enclosed
+# in square brackets, as in "[::1]:7000".
 bindAddr = "0.0.0.0"
 bindPort = 7000
-#kcpBindPort = 7000
-quicBindPort = 7000
 
-vhostHTTPPort = 80
-vhostHTTPSPort = 443
-
-transport.maxPoolCount = 2000
-transport.tcpMux = true
-transport.tcpMuxKeepaliveInterval = 60
-transport.tcpKeepalive = 7200
-transport.tls.force = false
-
-webServer.addr = "0.0.0.0"
-webServer.port = 7500
-webServer.user = "admin"
-webServer.password = "admin"
-webServer.pprofEnable = false
-
-log.to = "./frps.log"
-log.level = "info"
-log.maxDays = 3
-log.disablePrintColor = false
-
+# Authentication. The frpc client must set the same token to connect.
+# CHANGE THIS to a strong random value.
 auth.method = "token"
 auth.token = "12345678"
 
-allowPorts = [
-  { start = 10001, end = 50000 }
-]
+# Dashboard. Bound to localhost for safety; reach it via an SSH tunnel
+# or edit addr to expose it on the network.
+webServer.addr = "127.0.0.1"
+webServer.port = 7500
+webServer.user = "admin"
+webServer.password = "admin"
 
-maxPortsPerClient = 8
-udpPacketSize = 1500
-natholeAnalysisDataReserveHours = 168
+# Log to console so systemd journal / docker logs can collect it.
+log.to = "console"
+log.level = "info"
+log.disablePrintColor = true

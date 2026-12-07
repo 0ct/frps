@@ -7,7 +7,6 @@ Wants=network.target
 Type=simple
 Restart=on-failure
 RestartSec=5s
-WorkingDirectory=/usr/local/frp
 ExecStart=/usr/local/frp/frps -c /usr/local/frp/frps.toml
 
 [Install]

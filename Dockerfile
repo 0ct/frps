@@ -32,6 +32,6 @@ COPY frps.toml /frp/frps.toml
 WORKDIR /frp
 USER frp
 
-EXPOSE 7000 7500 80 443
+EXPOSE 7000 7500
 
 CMD ["/frp/frps", "-c", "/frp/frps.toml"]

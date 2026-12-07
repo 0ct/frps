@@ -81,7 +81,7 @@ systemctl stop frps
 ### docker 部署
 为避免因 **frps.toml** 文件的挂载,格式或者配置的错误导致容器无法正常运行并循环重启.请确保先配置好 **frps.toml** 后在执行启动.
 
-镜像内置了本仓库的默认 **frps.toml** ,以非 root 用户运行,日志默认输出到容器内 `/frp/frps.log`.
+镜像内置了本仓库的默认 **frps.toml** ,以非 root 用户运行,日志直接输出到控制台(由 `docker logs` 或 systemd journal 收集).
 
 先 **git clone** 本仓库,并正确配置 **frps.toml** 文件.
 ```shell
