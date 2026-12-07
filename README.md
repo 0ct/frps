@@ -46,6 +46,30 @@ wget https://raw.githubusercontent.com/0ct/frps/master/frps_linux_uninstall.sh &
 wget https://ghfast.top/https://raw.githubusercontent.com/0ct/frps/master/frps_linux_uninstall.sh && chmod +x frps_linux_uninstall.sh && ./frps_linux_uninstall.sh
 ```
 
+### 一键升级
+
+已安装的服务器上可直接升级 frps 二进制到上游最新版本，**配置文件 frps.toml 原封不动保留**，升级失败会自动回滚。
+
+```shell
+wget https://raw.githubusercontent.com/0ct/frps/master/frps_linux_update.sh && chmod +x frps_linux_update.sh && ./frps_linux_update.sh
+# 以下为国内镜像
+wget https://ghfast.top/https://raw.githubusercontent.com/0ct/frps/master/frps_linux_update.sh && chmod +x frps_linux_update.sh && ./frps_linux_update.sh
+```
+
+### docker 升级
+
+```shell
+docker pull jangsure/frps:latest
+# 拉取最新镜像
+docker stop frps && docker rm frps
+# 停止并删除旧容器
+docker run -d --name=frps --restart=always \
+    --network host \
+    -v /root/frps/frps.toml:/frp/frps.toml  \
+    jangsure/frps
+# 用原配置重新启动容器
+```
+
 ### 自定义一键脚本（先 fork 本仓库，再自行修改 frps.toml 文件后执行脚本）
 
 - 首先 fork 本仓库
