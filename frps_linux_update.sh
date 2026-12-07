@@ -21,16 +21,25 @@ if [ "$(id -u)" != "0" ]; then
     exit 1
 fi
 
-# 检查已安装
-if [ ! -f "${FRP_PATH}/${FRP_NAME}" ]; then
-    echo -e "${RedBG}当前已退出脚本.${Font}"
-    echo -e "${Red}未检测到 ${FRP_PATH}/${FRP_NAME},请先使用安装脚本安装.${Font}"
-    exit 1
-fi
+# 检查已安装: 以 systemd 单元 ExecStart 指向的二进制为准
 if [ ! -f "/etc/systemd/system/${FRP_NAME}.service" ] && [ ! -f "/lib/systemd/system/${FRP_NAME}.service" ]; then
     echo -e "${RedBG}当前已退出脚本.${Font}"
     echo -e "${Red}未检测到 ${FRP_NAME}.service,无法通过本脚本升级,请手动处理.${Font}"
     exit 1
+fi
+
+# 解析服务实际运行的二进制路径, 避免升级错对象
+BIN_PATH=$(systemctl show -p ExecStart --value ${FRP_NAME} 2>/dev/null | sed -n 's/.*path=\([^ ;]*\).*/\1/p' | head -1)
+if [ -z "${BIN_PATH}" ] || [ ! -f "${BIN_PATH}" ]; then
+    BIN_PATH="${FRP_PATH}/${FRP_NAME}"
+fi
+if [ ! -f "${BIN_PATH}" ]; then
+    echo -e "${RedBG}当前已退出脚本.${Font}"
+    echo -e "${Red}未找到 frps 二进制文件 ${BIN_PATH},请先使用安装脚本安装.${Font}"
+    exit 1
+fi
+if [ "${BIN_PATH}" != "${FRP_PATH}/${FRP_NAME}" ]; then
+    echo -e "${Yellow}注意: 服务实际运行的二进制为 ${BIN_PATH} (非默认路径), 将升级该文件.${Font}"
 fi
 
 # check pkg
@@ -88,7 +97,7 @@ if [ -z "${LATEST}" ]; then
     exit 1
 fi
 
-CURRENT=$("${FRP_PATH}/${FRP_NAME}" --version 2>/dev/null | awk '{print $NF}' | sed 's/^v//')
+CURRENT=$("${BIN_PATH}" --version 2>/dev/null | awk '{print $NF}' | sed 's/^v//')
 if [ -z "${CURRENT}" ]; then
     echo -e "${Yellow}无法读取当前版本,仍将继续升级到 v${LATEST}.${Font}"
 elif [ "${CURRENT}" = "${LATEST}" ]; then
@@ -135,22 +144,22 @@ fi
 
 # 升级: 停服务 -> 备份旧二进制 -> 替换 -> 启动验证, 失败自动回滚
 systemctl stop ${FRP_NAME}
-cp "${FRP_PATH}/${FRP_NAME}" "${FRP_PATH}/${FRP_NAME}.bak"
-mv "${WORK_PATH}/${FILE_NAME}/${FRP_NAME}" "${FRP_PATH}/${FRP_NAME}"
-chmod +x "${FRP_PATH}/${FRP_NAME}"
+cp "${BIN_PATH}" "${BIN_PATH}.bak"
+mv "${WORK_PATH}/${FILE_NAME}/${FRP_NAME}" "${BIN_PATH}"
+chmod +x "${BIN_PATH}"
 
 if systemctl start ${FRP_NAME} && sleep 2 && systemctl is-active --quiet ${FRP_NAME}; then
-    rm -f "${FRP_PATH}/${FRP_NAME}.bak"
+    rm -f "${BIN_PATH}.bak"
     rm -rf "${WORK_PATH:?}/${FILE_NAME}.tar.gz" "${WORK_PATH:?}/${FILE_NAME}" "${WORK_PATH:?}/${FRP_NAME}_linux_update.sh"
     echo -e "${Green}====================================================================${Font}"
     echo -e "${Green}升级成功: v${CURRENT:-unknown} -> v${LATEST},配置文件未改动.${Font}"
     echo -e "${Green}====================================================================${Font}"
 else
     echo -e "${RedBG}新版本启动失败,正在回滚到旧版本...${Font}"
-    mv "${FRP_PATH}/${FRP_NAME}.bak" "${FRP_PATH}/${FRP_NAME}"
+    mv "${BIN_PATH}.bak" "${BIN_PATH}"
     systemctl start ${FRP_NAME} || true
     rm -rf "${WORK_PATH:?}/${FILE_NAME}.tar.gz" "${WORK_PATH:?}/${FILE_NAME}"
     echo -e "${RedBG}升级失败,已回滚到原版本 v${CURRENT:-unknown}.${Font}"
-    echo -e "${Red}请手动检查 /usr/local/frp/${FRP_NAME}.toml 与新版本的兼容性.${Font}"
+    echo -e "${Red}请手动检查 frps.toml 与新版本的兼容性.${Font}"
     exit 1
 fi
